@@ -1,13 +1,14 @@
 import { useState, useEffect, useCallback } from 'react';
 import { supabase } from '@/lib/supabase';
+import { authedFetch } from '@/lib/authedFetch';
 
 export interface SubscriptionStatus {
   hasSubscription: boolean;
   plan: 'free' | 'pro' | 'business';
-  status: 'active' | 'inactive' | 'canceled' | 'past_due' | 'trialing';
+  status: 'active' | 'inactive' | 'canceled' | 'past_due' | 'trialing' | string;
   subscriptionId?: string;
   customerId?: string;
-  currentPeriodEnd?: number;
+  currentPeriodEnd?: number; // seconds since epoch
   cancelAtPeriodEnd?: boolean;
 }
 
@@ -16,6 +17,9 @@ interface UseSubscriptionReturn {
   isLoading: boolean;
   error: string | null;
   refreshSubscription: () => Promise<void>;
+  /** Opens Stripe's billing page, where the subscriber can update their card or cancel. */
+  openBillingPortal: () => Promise<{ success: boolean; error?: string }>;
+  /** Kept for older callers: cancelling now happens on Stripe's billing page. */
   cancelSubscription: () => Promise<{ success: boolean; error?: string }>;
   isPro: boolean;
   isBusiness: boolean;
@@ -28,7 +32,7 @@ const defaultSubscription: SubscriptionStatus = {
   status: 'inactive'
 };
 
-// Admin emails with free pro access
+// Admin emails with free pro access (the AI routes check the same list)
 const ADMIN_EMAILS = [
   'tyler@backyardpyre.com',
   'reviewer@backyardpyre.com'
@@ -45,7 +49,6 @@ export const useSubscription = (userEmail?: string | null): UseSubscriptionRetur
       return;
     }
 
-    // Check if admin user - grant instant pro access
     if (ADMIN_EMAILS.includes(userEmail.toLowerCase())) {
       setSubscription({
         hasSubscription: true,
@@ -53,7 +56,7 @@ export const useSubscription = (userEmail?: string | null): UseSubscriptionRetur
         status: 'active',
         subscriptionId: 'admin-bypass',
         customerId: 'admin',
-        currentPeriodEnd: Date.now() + 365 * 24 * 60 * 60 * 1000, // 1 year from now
+        currentPeriodEnd: Math.floor(Date.now() / 1000) + 365 * 24 * 60 * 60,
         cancelAtPeriodEnd: false
       });
       return;
@@ -61,35 +64,34 @@ export const useSubscription = (userEmail?: string | null): UseSubscriptionRetur
 
     setIsLoading(true);
     setError(null);
-
     try {
-      const { data, error: fnError } = await supabase.functions.invoke('manage-subscription', {
-        body: { 
-          action: 'get-status',
-          email: userEmail 
-        }
-      });
+      // Row-level security returns only the signed-in user's own row.
+      const { data, error: dbError } = await supabase
+        .from('subscriptions')
+        .select('plan, status, stripe_subscription_id, stripe_customer_id, current_period_end, cancel_at_period_end')
+        .maybeSingle();
 
-      if (fnError) {
-        throw new Error(fnError.message);
+      if (dbError) throw dbError;
+
+      if (!data) {
+        setSubscription(defaultSubscription);
+      } else {
+        const active = data.status === 'active' || data.status === 'trialing';
+        setSubscription({
+          hasSubscription: active,
+          plan: active ? 'pro' : 'free',
+          status: data.status,
+          subscriptionId: data.stripe_subscription_id || undefined,
+          customerId: data.stripe_customer_id || undefined,
+          currentPeriodEnd: data.current_period_end
+            ? Math.floor(new Date(data.current_period_end).getTime() / 1000)
+            : undefined,
+          cancelAtPeriodEnd: !!data.cancel_at_period_end
+        });
       }
-
-      if (data?.error) {
-        throw new Error(data.error);
-      }
-
-      setSubscription({
-        hasSubscription: data.hasSubscription || false,
-        plan: data.plan || 'free',
-        status: data.status || 'inactive',
-        subscriptionId: data.subscriptionId,
-        customerId: data.customerId,
-        currentPeriodEnd: data.currentPeriodEnd,
-        cancelAtPeriodEnd: data.cancelAtPeriodEnd
-      });
-    } catch (err: any) {
+    } catch (err) {
       console.error('Error fetching subscription:', err);
-      setError(err.message);
+      setError('Could not load your plan.');
       setSubscription(defaultSubscription);
     } finally {
       setIsLoading(false);
@@ -100,50 +102,30 @@ export const useSubscription = (userEmail?: string | null): UseSubscriptionRetur
     fetchSubscriptionStatus();
   }, [fetchSubscriptionStatus]);
 
-  const cancelSubscription = useCallback(async (): Promise<{ success: boolean; error?: string }> => {
-    if (!subscription.subscriptionId) {
-      return { success: false, error: 'No active subscription found' };
-    }
-
+  const openBillingPortal = useCallback(async (): Promise<{ success: boolean; error?: string }> => {
     try {
-      const { data, error: fnError } = await supabase.functions.invoke('manage-subscription', {
-        body: { 
-          action: 'cancel',
-          subscriptionId: subscription.subscriptionId 
-        }
-      });
-
-      if (fnError) {
-        throw new Error(fnError.message);
-      }
-
-      if (data?.error) {
-        throw new Error(data.error);
-      }
-
-      // Update local state
-      setSubscription(prev => ({
-        ...prev,
-        cancelAtPeriodEnd: true
-      }));
-
+      const res = await authedFetch('/api/billing-portal', { method: 'POST' });
+      if (!res) return { success: false, error: 'Sign in first.' };
+      const data = await res.json();
+      if (!res.ok || !data.url) return { success: false, error: data.error || 'Billing page could not open.' };
+      window.location.href = data.url;
       return { success: true };
-    } catch (err: any) {
-      console.error('Error canceling subscription:', err);
-      return { success: false, error: err.message };
+    } catch {
+      return { success: false, error: 'Network error. Check your connection and try again.' };
     }
-  }, [subscription.subscriptionId]);
+  }, []);
 
-  const isPro = subscription.plan === 'pro' && subscription.status === 'active';
-  const isBusiness = subscription.plan === 'business' && subscription.status === 'active';
-  const isPaid = isPro || isBusiness;
+  const isPro = subscription.plan === 'pro' && (subscription.status === 'active' || subscription.status === 'trialing');
+  const isBusiness = false;
+  const isPaid = isPro;
 
   return {
     subscription,
     isLoading,
     error,
     refreshSubscription: fetchSubscriptionStatus,
-    cancelSubscription,
+    openBillingPortal,
+    cancelSubscription: openBillingPortal,
     isPro,
     isBusiness,
     isPaid

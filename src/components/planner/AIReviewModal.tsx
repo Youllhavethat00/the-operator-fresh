@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Sparkles, X, Loader2, AlertCircle, Check } from 'lucide-react';
 import { DailyPlan } from '@/types/planner';
+import { authedFetch, SIGN_IN_FOR_AI_MESSAGE } from '@/lib/authedFetch';
 
 interface ReviewResponse {
   summary: string;
@@ -50,9 +51,8 @@ export const AIReviewModal: React.FC<AIReviewModalProps> = ({
     setError(null);
 
     try {
-      const res = await fetch('/api/review', {
+      const res = await authedFetch('/api/review', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           period,
           dailyPlans: dailyPlans.map((p) => ({
@@ -65,6 +65,12 @@ export const AIReviewModal: React.FC<AIReviewModalProps> = ({
           context,
         }),
       });
+
+      if (!res) {
+        setError(SIGN_IN_FOR_AI_MESSAGE);
+        setLoading(false);
+        return;
+      }
 
       const data = await res.json();
 

@@ -79,8 +79,26 @@ const AppLayout: React.FC = () => {
   const {
     subscription,
     refreshSubscription,
-    cancelSubscription
+    openBillingPortal
   } = useSubscription(user?.email);
+
+  // Payments switch: on only when PAYMENTS_ENABLED=true in Vercel (api/payments-status.ts).
+  const [paymentsEnabled, setPaymentsEnabled] = useState(false);
+  useEffect(() => {
+    fetch('/api/payments-status')
+      .then((r) => (r.ok ? r.json() : { enabled: false }))
+      .then((d) => setPaymentsEnabled(!!d.enabled))
+      .catch(() => setPaymentsEnabled(false));
+  }, []);
+
+  // Back from Stripe checkout: refresh the plan and tidy the address bar.
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.has('upgraded') || params.has('upgrade')) {
+      if (params.has('upgraded')) setTimeout(() => refreshSubscription(), 2000);
+      window.history.replaceState({}, '', window.location.pathname);
+    }
+  }, [refreshSubscription]);
 
   const {
     permission,
@@ -348,7 +366,7 @@ const AppLayout: React.FC = () => {
       <WelcomeModal isOpen={showWelcome} onComplete={handleWelcomeComplete} />
       <AuthModal isOpen={showAuthModal} onClose={() => setShowAuthModal(false)} onSignIn={signIn} onSignUp={signUp} />
       <PricingModal isOpen={showPricingModal} onClose={() => setShowPricingModal(false)} userEmail={user?.email} onSubscribed={handleSubscribed} />
-      <ManageSubscriptionModal isOpen={showManageSubscription} onClose={() => setShowManageSubscription(false)} subscription={subscription} onCancel={cancelSubscription} onRefresh={refreshSubscription} />
+      <ManageSubscriptionModal isOpen={showManageSubscription} onClose={() => setShowManageSubscription(false)} subscription={subscription} onCancel={openBillingPortal} onRefresh={refreshSubscription} />
 
       <div className="hidden lg:block">
         <Sidebar
@@ -384,6 +402,7 @@ const AppLayout: React.FC = () => {
           onUpgradeClick={handleUpgradeClick}
           onManageSubscriptionClick={() => setShowManageSubscription(true)}
           onProfileClick={handleProfileClick}
+          paymentsEnabled={paymentsEnabled}
         />
 
         <main className={`p-4 md:p-6 ${!isAuthenticated && !isPWA ? 'pb-36 lg:pb-24' : 'pb-24 lg:pb-6'}`}>

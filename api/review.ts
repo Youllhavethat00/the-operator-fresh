@@ -1,5 +1,67 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 
+// ---------------------------------------------------------------------------
+// Access guard: signed-in users only, with a daily cap per user.
+// Kept inline in each AI route on purpose, so every Vercel function stands alone.
+// The count lives in Supabase (table ai_usage, function use_ai_credit).
+// ---------------------------------------------------------------------------
+const SUPABASE_URL = 'https://dqndvxdtbmdckfnhxqxa.supabase.co';
+// Public "anon" key, the same one the browser app already ships with.
+const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRxbmR2eGR0Ym1kY2tmbmh4cXhhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzgwMzQxODgsImV4cCI6MjA5MzYxMDE4OH0.-JsGduJ5Qt-CbSm5XDUwcdWjVZPRdISgXcnVXUOJHiA';
+const ADMIN_EMAILS = ['tyler@backyardpyre.com',
+  'reviewer@backyardpyre.com'];
+// AI uses per user per day (resets at midnight UTC). Change these numbers to retune.
+const DAILY_LIMITS = {
+  coach: { free: 5, pro: 30 },
+  review: { free: 2, pro: 10 },
+} as const;
+
+type AccessResult = { ok: true } | { ok: false; status: number; code: string; error: string };
+
+async function checkAiAccess(req: VercelRequest, kind: 'coach' | 'review'): Promise<AccessResult> {
+  const header = req.headers.authorization || '';
+  const token = header.startsWith('Bearer ') ? header.slice(7).trim() : '';
+  if (!token) {
+    return { ok: false, status: 401, code: 'signin_required', error: "Sign in to use the AI. It's free: tap Sign In at the top of the screen." };
+  }
+
+  let r: Response;
+  try {
+    r = await fetch(`${SUPABASE_URL}/rest/v1/rpc/use_ai_credit`, {
+      method: 'POST',
+      headers: {
+        apikey: SUPABASE_ANON_KEY,
+        Authorization: `Bearer ${token}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ p_kind: kind }),
+    });
+  } catch {
+    return { ok: false, status: 503, code: 'unavailable', error: 'The AI is busy right now. Try again in a minute.' };
+  }
+
+  if (r.status === 401 || r.status === 403) {
+    return { ok: false, status: 401, code: 'signin_required', error: 'Your sign-in expired. Sign out and back in, then try again.' };
+  }
+  if (!r.ok) {
+    return { ok: false, status: 503, code: 'unavailable', error: 'The AI is busy right now. Try again in a minute.' };
+  }
+
+  const data = (await r.json()) as { used: number; is_pro: boolean; email: string | null };
+  const isPro = data.is_pro || (!!data.email && ADMIN_EMAILS.includes(data.email.toLowerCase()));
+  const limit = DAILY_LIMITS[kind][isPro ? 'pro' : 'free'];
+  if (data.used > limit) {
+    const what = kind === 'coach' ? 'Plan My Day' : 'AI Review';
+    return {
+      ok: false,
+      status: 429,
+      code: isPro ? 'daily_limit' : 'daily_limit_free',
+      error: `You've used ${what} ${limit} times today, which is the daily limit. It resets tomorrow.`,
+    };
+  }
+  return { ok: true };
+}
+
 interface TaskInput {
   title: string;
   priority: '80' | '60' | '20';
@@ -66,6 +128,9 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (!process.env.ANTHROPIC_API_KEY) {
     return res.status(500).json({ error: 'AI review is not configured. Set ANTHROPIC_API_KEY in the Vercel project environment variables.' });
   }
+
+  const access = await checkAiAccess(req, 'review');
+  if (!access.ok) return res.status(access.status).json({ error: access.error, code: access.code });
 
   // Compact each day into a short line so token usage stays predictable regardless of history length.
   const dayLines = dailyPlans.map((plan) => {

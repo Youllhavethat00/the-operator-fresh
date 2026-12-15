@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Sparkles, X, Loader2, AlertCircle, Check } from 'lucide-react';
+import { authedFetch, SIGN_IN_FOR_AI_MESSAGE } from '@/lib/authedFetch';
 
 interface SuggestedTask {
   title: string;
@@ -47,14 +48,19 @@ export const AICoachModal: React.FC<AICoachModalProps> = ({
     setResult(null);
 
     try {
-      const res = await fetch('/api/coach', {
+      const res = await authedFetch('/api/coach', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           userInput: userInput.trim(),
           context,
         }),
       });
+
+      if (!res) {
+        setError(SIGN_IN_FOR_AI_MESSAGE);
+        setLoading(false);
+        return;
+      }
 
       const data = await res.json();
 

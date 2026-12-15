@@ -5,9 +5,9 @@ import { getPhaseForMonth, getPhaseColor } from '@/data/operatingCode';
 import { SyncStatus } from '@/hooks/useSupabaseSync';
 
 // === BETA CONFIG ===
-// During beta, payments are disabled and the user menu surfaces a feedback link instead.
-// To re-enable paid flows: set BETA_MODE = false and the upgrade UI returns.
-const BETA_MODE = true;
+// While payments are off, the user menu shows a feedback link instead of Upgrade.
+// Payments are switched on by the PAYMENTS_ENABLED setting in Vercel (see api/payments-status.ts);
+// AppLayout passes the result in as paymentsEnabled.
 const FEEDBACK_EMAIL = 'tyler@backyardpyre.com';
 
 interface HeaderProps {
@@ -24,6 +24,7 @@ interface HeaderProps {
   onUpgradeClick?: () => void;
   onManageSubscriptionClick?: () => void;
   onProfileClick?: () => void;
+  paymentsEnabled?: boolean;
 }
 
 
@@ -40,8 +41,10 @@ export const Header: React.FC<HeaderProps> = ({
   subscriptionPlan = 'free',
   onUpgradeClick,
   onManageSubscriptionClick,
-  onProfileClick
+  onProfileClick,
+  paymentsEnabled = false
 }) => {
+  const BETA_MODE = !paymentsEnabled;
 
 
   const [currentTime, setCurrentTime] = useState(new Date());
