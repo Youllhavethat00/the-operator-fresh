@@ -264,10 +264,13 @@ export const useSupabaseSync = (): UseSupabaseSyncReturn => {
 
     if (data) {
       setOperatingCode({
-        principles: data.principles || defaultOperatingCode.principles,
+        principles: Array.isArray(data.principles) && data.principles.length > 0
+          ? data.principles
+          : defaultOperatingCode.principles,
         dailySacrifice: data.daily_sacrifice || '',
         dailyCommitment: data.daily_commitment || '',
-        comfortRefused: data.comfort_refused || ''
+        comfortRefused: data.comfort_refused || '',
+        businessContext: data.business_context || ''
       });
     }
   };
@@ -391,6 +394,7 @@ export const useSupabaseSync = (): UseSupabaseSyncReturn => {
     if (updates.dailySacrifice !== undefined) dbUpdates.daily_sacrifice = updates.dailySacrifice;
     if (updates.dailyCommitment !== undefined) dbUpdates.daily_commitment = updates.dailyCommitment;
     if (updates.comfortRefused !== undefined) dbUpdates.comfort_refused = updates.comfortRefused;
+    if (updates.businessContext !== undefined) dbUpdates.business_context = updates.businessContext;
     dbUpdates.updated_at = new Date().toISOString();
 
     const { error } = await supabase

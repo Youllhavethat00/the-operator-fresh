@@ -1,12 +1,13 @@
 // Cache version — updated on every deploy to force cache bust
 // This ensures Safari on iPhone never gets stuck on old cached code
-const CACHE_VERSION = '20260509';
+const CACHE_VERSION = '20261217';
 const CACHE_NAME = `the-operator-${CACHE_VERSION}`;
 
 const STATIC_ASSETS = [
   '/',
   '/index.html',
   '/icon.svg',
+  '/icon-192.png',
   '/manifest.json'
 ];
 
@@ -94,8 +95,8 @@ self.addEventListener('fetch', (event) => {
 self.addEventListener('push', (event) => {
   const options = {
     body: event.data ? event.data.text() : 'Time to execute.',
-    icon: '/icon.svg',
-    badge: '/icon.svg',
+    icon: '/icon-192.png',
+    badge: '/icon-192.png',
     vibrate: [100, 50, 100],
     data: { dateOfArrival: Date.now(), primaryKey: 1 },
     actions: [

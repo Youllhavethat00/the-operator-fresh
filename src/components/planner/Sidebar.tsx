@@ -19,7 +19,7 @@ const navItems: { view: ViewType; label: string; icon: React.ReactNode }[] = [
   { view: 'monthly', label: 'Monthly Plan', icon: <CalendarRange size={20} /> },
   { view: 'goals', label: 'Goals', icon: <Target size={20} /> },
   { view: 'tools', label: 'Tools', icon: <Wrench size={20} /> },
-  { view: 'reference', label: 'Reference', icon: <Database size={20} /> },
+  // Reference vault hidden: it asked for bank, card and password details and saved nothing.
 ];
 
 

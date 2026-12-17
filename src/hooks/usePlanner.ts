@@ -5,6 +5,7 @@ import {
 } from '@/types/planner';
 import { defaultOperatingCode } from '@/data/operatingCode';
 import { useSupabaseSync, SyncStatus } from './useSupabaseSync';
+import { useCloudExtras } from './useCloudExtras';
 import { toDateKey } from '@/lib/dates';
 
 const LOCAL_STORAGE_KEY = 'backyard_pyre_planner';
@@ -50,7 +51,7 @@ const getDefaultTools = (): ToolsState => ({
     urgentNotImportant: '',
     notUrgentNotImportant: ''
   },
-  updatedAt: new Date().toISOString()
+  updatedAt: '' // never edited; an account copy always wins over these defaults
 });
 
 const getDefaultReference = (): ReferenceState => ({
@@ -159,6 +160,20 @@ export const usePlanner = () => {
   const dailyPlans = isAuthenticated ? supabaseSync.dailyPlans : localState.dailyPlans;
   const goals = isAuthenticated ? supabaseSync.goals : localState.goals;
   const streak = isAuthenticated ? supabaseSync.streak : localState.streak;
+
+  useCloudExtras({
+    user: supabaseSync.user,
+    isLocalLoaded,
+    local: { weeklyPlans: localState.weeklyPlans, monthlyPlans: localState.monthlyPlans, tools: localState.tools },
+    applyFromCloud: (patch) => setLocalState(prev => ({ ...prev, ...patch })),
+    cloudLoaded: isAuthenticated && !supabaseSync.isLoading,
+    localDailyPlans: localState.dailyPlans,
+    cloudDailyPlans: supabaseSync.dailyPlans,
+    saveDailyPlan: supabaseSync.saveDailyPlan,
+    localOperatingCode: localState.operatingCode,
+    cloudOperatingCode: supabaseSync.operatingCode,
+    updateOperatingCode: supabaseSync.updateOperatingCode,
+  });
 
   const weeklyPlans = localState.weeklyPlans;
   const monthlyPlans = localState.monthlyPlans;

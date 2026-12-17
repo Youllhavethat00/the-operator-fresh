@@ -18,7 +18,7 @@ const navItems: { view: ViewType; label: string; icon: React.ReactNode }[] = [
   { view: 'monthly', label: 'Monthly', icon: <CalendarRange size={24} /> },
   { view: 'goals', label: 'Goals', icon: <Target size={24} /> },
   { view: 'tools', label: 'Tools', icon: <Wrench size={24} /> },
-  { view: 'reference', label: 'Reference', icon: <FolderOpen size={24} /> },
+  // Reference vault hidden: it asked for bank, card and password details and saved nothing.
 ];
 
 export const MobileNav: React.FC<MobileNavProps> = ({

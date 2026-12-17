@@ -31,7 +31,11 @@ interface BeforeInstallPromptEvent extends Event {
 }
 
 const AppLayout: React.FC = () => {
-  const [currentView, setCurrentView] = useState<ViewType>('dashboard');
+  // Home-screen shortcuts open /?view=daily or /?view=weekly
+  const [currentView, setCurrentView] = useState<ViewType>(() => {
+    const v = new URLSearchParams(window.location.search).get('view');
+    return v === 'daily' || v === 'weekly' || v === 'monthly' || v === 'goals' ? (v as ViewType) : 'dashboard';
+  });
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [showNotificationPrompt, setShowNotificationPrompt] = useState(false);

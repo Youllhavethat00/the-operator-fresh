@@ -1,64 +1,44 @@
+import { LegalLayout, CONTACT_EMAIL } from './LegalLayout';
+
 export default function Privacy() {
   return (
-    <div className="min-h-screen bg-background p-8">
-      <div className="max-w-4xl mx-auto">
-        <h1 className="text-4xl font-bold mb-8">Privacy Policy</h1>
-        <p className="text-sm text-muted-foreground mb-8">Last updated: January 5, 2026</p>
-        
-        <div className="space-y-6 text-foreground">
-          <section>
-            <h2 className="text-2xl font-semibold mb-3">Introduction</h2>
-            <p>The Operator ("we," "our," or "us") is committed to protecting your privacy. This Privacy Policy explains how we collect, use, and safeguard your information when you use our application.</p>
-          </section>
-
-          <section>
-            <h2 className="text-2xl font-semibold mb-3">Information We Collect</h2>
-            <p>We collect the following information:</p>
-            <ul className="list-disc ml-6 mt-2 space-y-1">
-              <li>Email address (for authentication)</li>
-              <li>Tasks, goals, and planning data you create within the app</li>
-              <li>Usage data and preferences</li>
-            </ul>
-          </section>
-
-          <section>
-            <h2 className="text-2xl font-semibold mb-3">How We Use Your Information</h2>
-            <p>Your information is used to:</p>
-            <ul className="list-disc ml-6 mt-2 space-y-1">
-              <li>Provide and maintain the app functionality</li>
-              <li>Authenticate your account</li>
-              <li>Store and sync your planning data</li>
-              <li>Improve our services</li>
-            </ul>
-          </section>
-
-          <section>
-            <h2 className="text-2xl font-semibold mb-3">Data Storage</h2>
-            <p>Your data is securely stored using Supabase, a trusted third-party service provider. We implement industry-standard security measures to protect your information.</p>
-          </section>
-
-          <section>
-            <h2 className="text-2xl font-semibold mb-3">Data Sharing</h2>
-            <p>We do not sell, trade, or rent your personal information to third parties. Your data is only used to provide you with the app's services.</p>
-          </section>
-
-          <section>
-            <h2 className="text-2xl font-semibold mb-3">Your Rights</h2>
-            <p>You have the right to:</p>
-            <ul className="list-disc ml-6 mt-2 space-y-1">
-              <li>Access your personal data</li>
-              <li>Request deletion of your account and data</li>
-              <li>Export your data</li>
-            </ul>
-          </section>
-
-          <section>
-            <h2 className="text-2xl font-semibold mb-3">Contact Us</h2>
-            <p>If you have questions about this Privacy Policy, please contact us at:</p>
-            <p className="mt-2">Email: privacy@theoperator.app</p>
-          </section>
-        </div>
-      </div>
-    </div>
+    <LegalLayout title="Privacy Policy" updated="December 17, 2026">
+      <section>
+        <p>This policy explains what The Operator collects, why, and what you can do about it.</p>
+      </section>
+      <section>
+        <h2>What we collect</h2>
+        <ul>
+          <li>Your email address and password, if you make an account. Passwords are stored by our sign-in provider and we never see them.</li>
+          <li>What you put in your planner: tasks, plans, goals, notes and your business description.</li>
+          <li>How many times a day you use the AI features, so we can apply the daily limit.</li>
+          <li>If you subscribe, your plan and billing status. Card details go straight to Stripe and never reach us.</li>
+          <li>If you join our email list, your email address.</li>
+        </ul>
+        <p>If you use the app without an account, your planner stays on your device.</p>
+      </section>
+      <section>
+        <h2>Who handles your data for us</h2>
+        <ul>
+          <li><strong>Supabase</strong> stores accounts and synced planner data.</li>
+          <li><strong>Vercel</strong> hosts the app.</li>
+          <li><strong>Anthropic</strong> runs the AI features. When you use Plan My Day or AI Review, the text you type, your planner entries for that period and your business description are sent to Anthropic to write the answer.</li>
+          <li><strong>Stripe</strong> handles payments, if you subscribe.</li>
+        </ul>
+        <p>We don't sell your data or use it for advertising.</p>
+      </section>
+      <section>
+        <h2>Your choices</h2>
+        <ul>
+          <li>You can use the planner without an account.</li>
+          <li>You can ask for a copy of your data, or for your account and data to be deleted, by emailing <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.</li>
+          <li>You can ask to be taken off our email list at the same address.</li>
+        </ul>
+      </section>
+      <section>
+        <h2>Contact</h2>
+        <p>Questions about privacy: <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a></p>
+      </section>
+    </LegalLayout>
   );
 }

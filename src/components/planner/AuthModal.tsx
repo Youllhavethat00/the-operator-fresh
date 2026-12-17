@@ -305,6 +305,15 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               )}
             </button>
 
+            {mode === 'signup' && (
+              <p className="text-xs text-zinc-500 text-center">
+                By creating an account you agree to the{' '}
+                <a href="/terms" target="_blank" rel="noopener" className="underline hover:text-zinc-300">Terms</a>
+                {' '}and{' '}
+                <a href="/privacy" target="_blank" rel="noopener" className="underline hover:text-zinc-300">Privacy Policy</a>.
+              </p>
+            )}
+
             {mode !== 'forgot' && (
               <div className="text-center">
                 <button

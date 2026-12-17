@@ -1,7 +1,7 @@
 {
   "name": "The Operator",
   "short_name": "Operator",
-  "description": "Master productivity planner with 80-60-20 time blocking, daily intentions, and motivational guidance to keep you focused and aligned with your goals.",
+  "description": "The daily planner that puts the work that pays you first: 80/60/20 planning, time blocks and AI day plans.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#09090b",
@@ -9,25 +9,35 @@
   "orientation": "portrait-primary",
   "icons": [
     {
-      "src": "/icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/icon.svg",
-      "sizes": "192x192",
-      "type": "image/svg+xml",
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
       "purpose": "maskable"
     },
     {
       "src": "/icon.svg",
-      "sizes": "512x512",
+      "sizes": "any",
       "type": "image/svg+xml",
-      "purpose": "any maskable"
+      "purpose": "any"
     }
   ],
-  "categories": ["productivity", "lifestyle", "business"],
+  "categories": [
+    "productivity",
+    "lifestyle",
+    "business"
+  ],
   "screenshots": [],
   "shortcuts": [
     {
@@ -35,14 +45,26 @@
       "short_name": "Today",
       "description": "View and manage today's tasks",
       "url": "/?view=daily",
-      "icons": [{ "src": "/icon.svg", "sizes": "any" }]
+      "icons": [
+        {
+          "src": "/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
     },
     {
       "name": "Weekly Review",
       "short_name": "Weekly",
       "description": "Plan your week",
       "url": "/?view=weekly",
-      "icons": [{ "src": "/icon.svg", "sizes": "any" }]
+      "icons": [
+        {
+          "src": "/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
     }
   ]
 }
