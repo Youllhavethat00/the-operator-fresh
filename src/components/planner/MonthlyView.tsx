@@ -3,6 +3,7 @@ import { CalendarRange, Target, TrendingUp, Check, Sparkles } from 'lucide-react
 import { getPhaseForMonth, getPhaseColor } from '@/data/operatingCode';
 import { MonthlyPlan, OperatingCode, DailyPlan } from '@/types/planner';
 import { AIReviewModal } from './AIReviewModal';
+import { toDateKey } from '@/lib/dates';
 
 interface MonthlyViewProps {
   monthlyPlan: MonthlyPlan;
@@ -80,8 +81,8 @@ export const MonthlyView: React.FC<MonthlyViewProps> = ({ monthlyPlan, operating
   const calendarDays = generateCalendarDays();
   const today = new Date().getDate();
 
-  const monthStartKey = new Date(currentYear, currentMonth, 1).toISOString().split('T')[0];
-  const monthEndKey = new Date(currentYear, currentMonth + 1, 0).toISOString().split('T')[0];
+  const monthStartKey = toDateKey(new Date(currentYear, currentMonth, 1));
+  const monthEndKey = toDateKey(new Date(currentYear, currentMonth + 1, 0));
 
   const handleApplyReview = (result: { suggestedReflection: string; suggestedAction: string }) => {
     setDraft((prev) => ({

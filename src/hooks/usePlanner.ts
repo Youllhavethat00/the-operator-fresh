@@ -5,6 +5,7 @@ import {
 } from '@/types/planner';
 import { defaultOperatingCode } from '@/data/operatingCode';
 import { useSupabaseSync, SyncStatus } from './useSupabaseSync';
+import { toDateKey } from '@/lib/dates';
 
 const LOCAL_STORAGE_KEY = 'backyard_pyre_planner';
 
@@ -77,13 +78,13 @@ const getDefaultState = (): LocalPlannerState => ({
   lastActiveDate: ''
 });
 
-const getTodayKey = () => new Date().toISOString().split('T')[0];
+const getTodayKey = () => toDateKey();
 
 const getWeekKey = (date: Date = new Date()): string => {
   const d = new Date(date);
   d.setHours(0, 0, 0, 0);
   d.setDate(d.getDate() - d.getDay());
-  return d.toISOString().split('T')[0];
+  return toDateKey(d);
 };
 
 const getMonthKey = (date: Date = new Date()): string => {
@@ -350,7 +351,7 @@ export const usePlanner = () => {
 
     const yesterday = new Date();
     yesterday.setDate(yesterday.getDate() - 1);
-    const yesterdayKey = yesterday.toISOString().split('T')[0];
+    const yesterdayKey = toDateKey(yesterday);
     const continuingStreak = currentLastActive === yesterdayKey;
     const currentStreak = isAuthenticated ? supabaseSync.streak : localState.streak;
     const newStreak = continuingStreak ? currentStreak + 1 : 1;

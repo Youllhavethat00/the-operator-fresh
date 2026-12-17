@@ -2,6 +2,7 @@ import React, { useEffect, useState, useRef } from 'react';
 import { CalendarDays, Target, CheckCircle, AlertCircle, Check, Sparkles } from 'lucide-react';
 import { WeeklyPlan, OperatingCode, DailyPlan } from '@/types/planner';
 import { AIReviewModal } from './AIReviewModal';
+import { toDateKey } from '@/lib/dates';
 
 interface WeeklyViewProps {
   weeklyPlan: WeeklyPlan;
@@ -52,7 +53,7 @@ export const WeeklyView: React.FC<WeeklyViewProps> = ({ weeklyPlan, operatingCod
     const start = new Date(weeklyPlan.weekStart + 'T00:00:00');
     const end = new Date(start);
     end.setDate(start.getDate() + 6);
-    return end.toISOString().split('T')[0];
+    return toDateKey(end);
   };
 
   const getWeekDates = () => {

@@ -23,6 +23,7 @@ import { ManageSubscriptionModal } from './planner/ManageSubscriptionModal';
 
 const WELCOME_COMPLETED_KEY = 'the_operator_welcome_completed';
 const INSTALL_DISMISSED_KEY = 'the_operator_install_dismissed';
+const NOTIFICATIONS_DISMISSED_KEY = 'the_operator_notifications_dismissed';
 
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>;
@@ -152,7 +153,7 @@ const AppLayout: React.FC = () => {
   }, [isIOS, isPWA, showWelcome]);
 
   useEffect(() => {
-    if (isSupported && permission === 'default' && !showWelcome && !isIOS) {
+    if (isSupported && permission === 'default' && !showWelcome && !isIOS && !localStorage.getItem(NOTIFICATIONS_DISMISSED_KEY)) {
       const timer = setTimeout(() => setShowNotificationPrompt(true), 5000);
       return () => clearTimeout(timer);
     }
@@ -225,6 +226,11 @@ const AppLayout: React.FC = () => {
       if (outcome === 'accepted') setDeferredPrompt(null);
     }
     setShowInstallPrompt(false);
+  };
+
+  const handleDismissNotifications = () => {
+    setShowNotificationPrompt(false);
+    localStorage.setItem(NOTIFICATIONS_DISMISSED_KEY, 'true');
   };
 
   const handleDismissInstall = () => {
@@ -428,15 +434,15 @@ const AppLayout: React.FC = () => {
       </div>
 
       <NotificationPrompt
-        isVisible={showNotificationPrompt}
+        isVisible={showNotificationPrompt && !showWelcome}
         onEnable={handleEnableNotifications}
-        onDismiss={handleDismissInstall}
+        onDismiss={isIOS ? handleDismissInstall : handleDismissNotifications}
         isIOS={isIOS}
         isPWA={isPWA}
       />
 
       <InstallPrompt
-        isVisible={showInstallPrompt && !isIOS}
+        isVisible={showInstallPrompt && !isIOS && !showWelcome && !showNotificationPrompt}
         onInstall={handleInstallApp}
         onDismiss={handleDismissInstall}
       />

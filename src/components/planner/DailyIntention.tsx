@@ -23,7 +23,7 @@ export const DailyIntention: React.FC<DailyIntentionProps> = ({
     setLocalIntention(intention);
     setLocalSacrifice(sacrifice);
     setLocalComfort(comfortRefused);
-    if (intention && sacrifice && comfortRefused) {
+    if (intention || sacrifice || comfortRefused) {
       setIsEditing(false);
     }
   }, [intention, sacrifice, comfortRefused]);
@@ -37,13 +37,13 @@ export const DailyIntention: React.FC<DailyIntentionProps> = ({
     setIsEditing(false);
   };
 
-  const allFilled = intention && sacrifice && comfortRefused;
+  const anyFilled = intention || sacrifice || comfortRefused;
 
-  if (!isEditing && allFilled) {
+  if (!isEditing && anyFilled) {
     return (
       <div className="bg-zinc-900 border border-zinc-800 rounded-xl p-4 sm:p-6 space-y-4">
         <div className="flex items-center justify-between">
-          <h3 className="text-lg font-bold text-white">Daily Commitment</h3>
+          <h3 className="text-lg font-bold text-white">Today's Focus</h3>
           <button
             onClick={() => setIsEditing(true)}
             className="p-2 hover:bg-zinc-800 rounded-lg transition-colors"
@@ -52,41 +52,39 @@ export const DailyIntention: React.FC<DailyIntentionProps> = ({
           </button>
         </div>
         <div className="space-y-4">
-          <div className="flex items-start gap-3">
+          {intention && <div className="flex items-start gap-3">
             <Target size={20} className="text-amber-400 mt-0.5 flex-shrink-0" />
             <div>
               <p className="text-xs text-zinc-500 uppercase tracking-wider">Today's Intention</p>
               <p className="text-white">{intention}</p>
             </div>
-          </div>
-          <div className="flex items-start gap-3">
+          </div>}
+          {sacrifice && <div className="flex items-start gap-3">
             <Flame size={20} className="text-red-400 mt-0.5 flex-shrink-0" />
             <div>
               <p className="text-xs text-zinc-500 uppercase tracking-wider">The Sacrifice I'm Making</p>
               <p className="text-white">{sacrifice}</p>
             </div>
-          </div>
-          <div className="flex items-start gap-3">
+          </div>}
+          {comfortRefused && <div className="flex items-start gap-3">
             <Shield size={20} className="text-green-400 mt-0.5 flex-shrink-0" />
             <div>
               <p className="text-xs text-zinc-500 uppercase tracking-wider">Comfort I'm Refusing</p>
               <p className="text-white">{comfortRefused}</p>
             </div>
-          </div>
+          </div>}
         </div>
       </div>
     );
   }
 
   return (
-    <div className="bg-zinc-900 border border-amber-500/30 rounded-xl p-4 sm:p-6 space-y-5">
+    <div className="bg-zinc-900 border border-zinc-800 rounded-xl p-4 sm:p-6 space-y-5">
       <div className="flex items-center justify-between">
-        <h3 className="text-lg font-bold text-amber-400">Set Your Daily Commitment</h3>
-        {!allFilled && (
-          <span className="text-xs text-red-400 bg-red-500/10 px-2 py-1 rounded">Required</span>
-        )}
+        <h3 className="text-lg font-bold text-amber-400">Today's Focus</h3>
+        <span className="text-xs text-zinc-500 bg-zinc-800 px-2 py-1 rounded">Optional</span>
       </div>
-      <p className="text-sm text-zinc-400">Before you begin, declare your commitment. This is non-negotiable.</p>
+      <p className="text-sm text-zinc-400">Fill in any of these to keep your head straight today. Skip them if you'd rather just plan.</p>
       <div className="space-y-4">
         <div>
           <label className="flex items-center gap-2 text-sm font-medium text-zinc-300 mb-2">
@@ -130,11 +128,11 @@ export const DailyIntention: React.FC<DailyIntentionProps> = ({
       </div>
       <button
         onClick={handleSave}
-        disabled={!localIntention || !localSacrifice || !localComfort}
+        disabled={!localIntention && !localSacrifice && !localComfort}
         className="w-full flex items-center justify-center gap-2 bg-amber-500 hover:bg-amber-600 disabled:bg-zinc-700 disabled:text-zinc-500 text-black font-bold py-3 rounded-lg transition-colors"
       >
         <Save size={18} />
-        Lock In Commitment
+        Save
       </button>
     </div>
   );

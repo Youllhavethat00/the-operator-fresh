@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Flame, Target, Clock, TrendingUp, AlertTriangle, CheckCircle2, Sparkles } from 'lucide-react';
+import { Flame, Target, Clock, TrendingUp, CheckCircle2, Sparkles } from 'lucide-react';
 import { ProgressCard, ProgressRing } from './ProgressCard';
 import { TaskList } from './TaskList';
 import { TimeBlockScheduler } from './TimeBlockScheduler';
@@ -35,7 +35,6 @@ export const Dashboard: React.FC<DashboardProps> = ({
   onUpdateTimeBlocks
 }) => {
   const quote = getDailyQuote(new Date());
-  const hasCommitment = todayPlan.intention && todayPlan.sacrifice && todayPlan.comfortRefused;
 
   // Calculate task counts
   const p80Tasks = todayPlan.tasks.filter(t => t.priority === '80');
@@ -92,14 +91,6 @@ export const Dashboard: React.FC<DashboardProps> = ({
         </button>
       </div>
 
-      {/* Alert Banner if no commitment set */}
-      {!hasCommitment && <div className="bg-red-500/10 border border-red-500/30 rounded-xl p-4 flex items-center gap-4">
-          <AlertTriangle size={24} className="text-red-400 flex-shrink-0" />
-          <div className="flex-1">
-            <h3 className="text-red-400 font-bold">Daily Commitment Required</h3>
-            <p className="text-zinc-400 text-sm">Set your intention, sacrifice, and comfort refusal before proceeding.</p>
-          </div>
-        </div>}
 
       {/* Daily Intention Card */}
       <DailyIntention intention={todayPlan.intention} sacrifice={todayPlan.sacrifice} comfortRefused={todayPlan.comfortRefused} onUpdate={onUpdatePlan} />

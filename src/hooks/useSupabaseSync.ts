@@ -3,6 +3,7 @@ import { supabase } from '@/lib/supabase';
 import { Task, TimeBlock, DailyPlan, Goal, OperatingCode } from '@/types/planner';
 import { defaultOperatingCode } from '@/data/operatingCode';
 import { RealtimeChannel } from '@supabase/supabase-js';
+import { toDateKey } from '@/lib/dates';
 
 export interface SyncStatus {
   isOnline: boolean;
@@ -280,7 +281,7 @@ export const useSupabaseSync = (): UseSupabaseSyncReturn => {
       .from('daily_plans')
       .select('*')
       .eq('user_id', userId)
-      .gte('date', thirtyDaysAgo.toISOString().split('T')[0]);
+      .gte('date', toDateKey(thirtyDaysAgo));
 
     if (error) {
       console.error('Error loading daily plans:', error);
