@@ -1,7 +1,7 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 import crypto from 'node:crypto';
 import { analytics } from '@heycatch/sdk/server';
-import { HEYCATCH_PROJECT_KEY } from '../src/lib/heycatchConfig';
+import { HEYCATCH_PROJECT_KEY } from '../src/lib/heycatchConfig.js';
 
 if (HEYCATCH_PROJECT_KEY.startsWith('hck_pk_')) {
   try { analytics.init({ projectKey: HEYCATCH_PROJECT_KEY }); } catch { /* billing independent */ }
