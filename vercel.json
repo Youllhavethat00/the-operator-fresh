@@ -89,8 +89,36 @@
       "destination": "/app.html"
     },
     {
+      "source": "/blog",
+      "destination": "/api/blog"
+    },
+    {
+      "source": "/blog/:slug",
+      "destination": "/api/blog?slug=:slug"
+    },
+    {
+      "source": "/blog-sitemap.xml",
+      "destination": "/api/blog?format=sitemap"
+    },
+    {
       "source": "/(.*)",
       "destination": "/app.html"
+    }
+  ],
+  "functions": {
+    "api/blog.ts": {
+      "includeFiles": "src/marketing.css"
+    }
+  },
+  "headers": [
+    {
+      "source": "/blog-shell.html",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex"
+        }
+      ]
     }
   ]
 }
