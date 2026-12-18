@@ -1,3 +1,2 @@
-// HeyCatch's hck_pk_ project key is publishable. Keep blank until the
-// actual key has been copied from the project's Website Install screen.
-export const HEYCATCH_PROJECT_KEY = '';
+// HeyCatch's project key is publishable and intentionally included in the client bundle.
+export const HEYCATCH_PROJECT_KEY = 'hck_pk_Zs74YL7cgDntoYSb0xaYd-YhLlolgjH7';

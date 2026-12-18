@@ -25,10 +25,8 @@ export function initializeHeyCatch() {
     projectKey: HEYCATCH_PROJECT_KEY,
     install: { framework: 'vite-react', frameworkVersion: '18', agent: 'codex' },
     // The planner contains personal task and business text.
-    autocapture: false,
     maskAllText: true,
     maskAllElementAttributes: true,
-    collectIp: false,
     respectDnt: true,
     requestBatching: false,
     beforeSend: (event) => {
@@ -65,7 +63,7 @@ export function onHeyCatchSession(user: User | null) {
       return;
     }
     if (currentUserId !== user.id) {
-      analytics.setIdentity(user.id);
+      analytics.setIdentity(user.id, undefined, { signup_date: user.created_at });
       currentUserId = user.id;
     }
     // Email verification is pending until an authenticated session exists.
@@ -76,7 +74,11 @@ export function onHeyCatchSession(user: User | null) {
       && Number.isFinite(firstSignedIn)
       && Math.abs(firstSignedIn - created) < 60_000
       && Date.now() - created < 300_000;
-    if (!user.email_confirmed_at || (!read(PENDING + user.id) && !firstOAuth)) return;
+    const confirmedAt = user.email_confirmed_at ? Date.parse(user.email_confirmed_at) : NaN;
+    const recentConfirmation = Number.isFinite(confirmedAt) && Number.isFinite(firstSignedIn)
+      && Math.abs(firstSignedIn - confirmedAt) < 60_000
+      && Date.now() - confirmedAt < 300_000;
+    if (!user.email_confirmed_at || (!read(PENDING + user.id) && !firstOAuth && !recentConfirmation)) return;
     if (seen.has(user.id) || read(TRACKED + user.id)) return;
     seen.add(user.id);
     write(TRACKED + user.id, '1');
