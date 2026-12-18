@@ -55,7 +55,7 @@ export default function Start() {
           <Logo className="w-9 h-9" />
           <span className="font-black tracking-wide">THE OPERATOR</span>
         </div>
-        <Link to="/" className="text-sm text-zinc-300 hover:text-white">Open the app</Link>
+        <Link to="/app" className="text-sm text-zinc-300 hover:text-white">Open the app</Link>
       </header>
 
       <main className="max-w-5xl mx-auto px-5">
@@ -69,7 +69,7 @@ export default function Start() {
           </p>
           <div className="mt-8 flex flex-col sm:flex-row gap-3 justify-center">
             <Link
-              to="/"
+              to="/app"
               className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-amber-500 hover:bg-amber-600 text-black font-bold rounded-lg transition-colors"
             >
               Start planning free

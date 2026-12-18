@@ -4,6 +4,7 @@ import { supabase } from '@/lib/supabase';
 
 interface AuthModalProps {
   isOpen: boolean;
+  initialMode?: "signin" | "signup";
   onClose: () => void;
   onSignIn: (email: string, password: string) => Promise<{ error: any }>;
   onSignUp: (email: string, password: string) => Promise<{ error: any }>;
@@ -35,9 +36,10 @@ export const AuthModal: React.FC<AuthModalProps> = ({
   isOpen,
   onClose,
   onSignIn,
-  onSignUp
+  onSignUp,
+  initialMode = "signin"
 }) => {
-  const [mode, setMode] = useState<'signin' | 'signup' | 'forgot'>('signin');
+  const [mode, setMode] = useState<'signin' | 'signup' | 'forgot'>(initialMode);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
@@ -157,7 +159,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
 
   return (
     <div className="fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4">
-      <div className="bg-zinc-900 border border-zinc-800 rounded-2xl max-w-md w-full">
+      <div className="bg-zinc-900 border border-zinc-800 rounded-2xl max-w-md w-full max-h-[90dvh] overflow-y-auto">
         {/* Header */}
         <div className="p-6 border-b border-zinc-800 flex items-center justify-between">
           <div className="flex items-center gap-3">
@@ -305,6 +307,9 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               )}
             </button>
 
+            {mode !== 'forgot' && (
+              <p className="text-xs text-zinc-400 text-center">Your planner data is handled as described in our <a href="/privacy" target="_blank" rel="noopener" className="underline">privacy policy</a>.</p>
+            )}
             {mode === 'signup' && (
               <p className="text-xs text-zinc-500 text-center">
                 By creating an account you agree to the{' '}

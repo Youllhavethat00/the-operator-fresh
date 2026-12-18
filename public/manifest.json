@@ -2,7 +2,7 @@
   "name": "The Operator",
   "short_name": "Operator",
   "description": "The daily planner that puts the work that pays you first: 80/60/20 planning, time blocks and AI day plans.",
-  "start_url": "/",
+  "start_url": "/app",
   "display": "standalone",
   "background_color": "#09090b",
   "theme_color": "#f59e0b",
@@ -44,7 +44,7 @@
       "name": "Today's Plan",
       "short_name": "Today",
       "description": "View and manage today's tasks",
-      "url": "/?view=daily",
+      "url": "/app?view=daily",
       "icons": [
         {
           "src": "/icon-192.png",
@@ -57,7 +57,7 @@
       "name": "Weekly Review",
       "short_name": "Weekly",
       "description": "Plan your week",
-      "url": "/?view=weekly",
+      "url": "/app?view=weekly",
       "icons": [
         {
           "src": "/icon-192.png",

@@ -1,114 +1,38 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-    <title>The Operator</title>
-    <meta name="description" content="The daily planner that puts the work that pays you first: 80/60/20 planning, time blocks and AI day plans." />
-    
-    <!-- PWA Meta Tags -->
-    <link rel="manifest" href="/manifest.json" />
-    <meta name="theme-color" content="#f59e0b" />
-    <meta name="mobile-web-app-capable" content="yes" />
-    
-    <!-- iOS Specific Meta Tags -->
-    <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-    <meta name="apple-mobile-web-app-title" content="The Operator" />
-    
-    <!-- iOS Icons (iOS ignores SVG here) -->
-    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    
-    <!-- iOS Splash Screens -->
-    <meta name="apple-mobile-web-app-orientations" content="portrait" />
-    
-    <!-- Favicon -->
-    <link rel="icon" type="image/svg+xml" href="/icon.svg" />
-    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
-
-    <!-- Open Graph (Facebook, Instagram, iMessage link previews need a full https PNG) -->
-    <meta property="og:title" content="The Operator" />
-    <meta property="og:description" content="The daily planner that puts the work that pays you first: 80/60/20 planning, time blocks and AI day plans." />
-    <meta property="og:type" content="website" />
-    <meta property="og:url" content="https://the-operator-fresh.vercel.app/" />
-    <meta property="og:image" content="https://the-operator-fresh.vercel.app/og-image.png" />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="The Operator crosshairs logo with the tagline: the daily planner that puts the work that pays you first." />
-
-    <!-- Twitter -->
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="The Operator" />
-    <meta name="twitter:description" content="The daily planner that puts the work that pays you first." />
-    <meta name="twitter:image" content="https://the-operator-fresh.vercel.app/og-image.png" />
-    
-    <!-- Preconnect for performance -->
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    
-    <style>
-      /* iOS safe area handling */
-      :root {
-        --sat: env(safe-area-inset-top);
-        --sar: env(safe-area-inset-right);
-        --sab: env(safe-area-inset-bottom);
-        --sal: env(safe-area-inset-left);
-      }
-      
-      /* Prevent pull-to-refresh on iOS */
-      html, body {
-        overscroll-behavior-y: contain;
-      }
-      
-      /* iOS tap highlight removal */
-      * {
-        -webkit-tap-highlight-color: transparent;
-      }
-      
-      /* Smooth scrolling */
-      html {
-        scroll-behavior: smooth;
-        -webkit-overflow-scrolling: touch;
-      }
-      
-      /* Loading state */
-      #root:empty::after {
-        content: '';
-        position: fixed;
-        top: 50%;
-        left: 50%;
-        width: 40px;
-        height: 40px;
-        margin: -20px 0 0 -20px;
-        border: 3px solid #27272a;
-        border-top-color: #f59e0b;
-        border-radius: 50%;
-        animation: spin 1s linear infinite;
-      }
-      
-      @keyframes spin {
-        to { transform: rotate(360deg); }
-      }
-    </style>
-  </head>
-
-  <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
-    
-    <!-- Register Service Worker -->
-    <script>
-      if ('serviceWorker' in navigator) {
-        window.addEventListener('load', () => {
-          navigator.serviceWorker.register('/sw.js')
-            .then((registration) => {
-              console.log('SW registered:', registration.scope);
-            })
-            .catch((error) => {
-              console.log('SW registration failed:', error);
-            });
-        });
-      }
-    </script>
-  </body>
-</html>
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>The Operator – Daily Execution Planner | 80/60/20</title>
+<meta name="description" content="The daily planner that puts the work that pays you first: 80/60/20 planning, time blocks and AI day plans." />
+<link rel="canonical" href="https://iamtheoperator.com/" />
+<meta property="og:title" content="The Operator – Daily Execution Planner | 80/60/20" />
+<meta property="og:description" content="The daily planner that puts the work that pays you first: 80/60/20 planning, time blocks and AI day plans." />
+<meta property="og:type" content="website" /><meta property="og:url" content="https://iamtheoperator.com/" />
+<meta property="og:image" content="https://iamtheoperator.com/planner-social.jpg" />
+<meta property="og:image:alt" content="The Operator planner screenshot showing example daily focus, priority buckets and current time block." />
+<meta name="twitter:card" content="summary_large_image" /><meta name="twitter:image" content="https://iamtheoperator.com/planner-social.jpg" />
+<meta name="twitter:title" content="The Operator – Daily Execution Planner | 80/60/20" />
+<meta name="twitter:description" content="The daily planner that puts the work that pays you first." />
+<meta name="theme-color" content="#101113" /><link rel="icon" href="/favicon-32.png" />
+<script>/* Preserve old PWA links, checkout and Supabase callback URLs. */ const q=new URLSearchParams(location.search);if(location.pathname==='/'&&(['view','upgraded','upgrade','code','error','error_code'].some(k=>q.has(k))||/access_token=|refresh_token=|type=recovery/.test(location.hash)||matchMedia('(display-mode: standalone)').matches||navigator.standalone===true)){location.replace('/app'+location.search+location.hash)}</script>
+<script type="module" src="/src/marketing.ts"></script>
+<!-- SCHEMA -->
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header class="top"><a class="brand" href="/"><img src="/icon-192.png" alt="" width="34" height="34" />THE OPERATOR</a><nav class="nav" aria-label="Main navigation"><a href="/#how">How it works</a><a href="/faq">FAQ</a><a href="/about">About</a><a href="/app?auth=signin">Sign in</a></nav></header>
+<main id="content">
+<!-- PAGE START -->
+<section class="hero" aria-labelledby="hero-title"><div><p class="kicker">Daily execution planner</p><h1 id="hero-title">The daily execution planner for solo operators.</h1><p class="lead">Plan your day around the work that pays you. For business owners and freelancers who own revenue-generating work, The Operator is your execution system for focus, priorities and follow-through.</p><p class="exclusion">Not for teams. Not for calm, mindful planners. For operators who want to be confronted, not soothed.</p><!-- BETA PROOF --><a class="cta" href="/app?auth=signup">Join free – no credit card <span aria-hidden="true">→</span></a><p class="subcta"><a href="/app">Try the planner without an account</a> · <a href="/privacy">How your data is handled</a></p></div><div class="preview" aria-label="Illustrative example of a revenue-first day"><div class="preview-top"><strong>YOUR DAY, IN ORDER</strong><span>Example plan</span></div><h3 style="margin-top:18px">The work that pays comes first.</h3><div class="block red"><small>08:00–12:00 · 80% Revenue</small><strong>Follow up with leads. Send proposals.</strong></div><div class="block"><small>13:00–15:00 · 60% Growth</small><strong>Improve the offer. Build the pipeline.</strong></div><div class="block green"><small>15:00–16:00 · 20% Maintenance</small><strong>Inbox, paperwork, admin.</strong></div><p class="preview-caption">Illustrative day — not a customer result.</p></div></section>
+<section class="section" id="how"><p class="kicker">The 80/60/20 system</p><h2>When everything feels equally urgent, nothing moves.</h2><p>Stop spending more time organizing your work than doing it. Sort tasks by what they do for your business, protect focus time for deep work, and keep maintenance from crowding out the work that pays.</p><div class="grid"><article class="tile"><div class="bucket revenue">80%</div><h3>Revenue first</h3><p>Sales, follow-ups, proposals and closing get the first and biggest block, before admin eats your day.</p></article><article class="tile"><div class="bucket">60%</div><h3>Growth gets its own block</h3><p>Build tomorrow's pipeline: improve your offer, learn a skill or build a system after the work that pays today.</p></article><article class="tile"><div class="bucket maintenance">20%</div><h3>Maintenance stays in its place</h3><p>Emails, admin and errands can wait. Give them a block instead of letting them run your day.</p></article></div><p class="subcta">80, 60 and 20 are priority labels, not percentages of your total time.</p></section>
+<section class="section"><p class="kicker">From intention to execution</p><h2>Make a plan. Protect it. Re-plan when life happens.</h2><div class="grid"><article class="tile"><h3>Start with a commitment</h3><p>Write what you intend to accomplish, what you will sacrifice and what comfort you refuse. Three optional prompts to get your head straight.</p></article><article class="tile"><h3>Time blocking that shows what's next</h3><p>Set your blocks, see the current block, and adjust when a client call or urgent task changes the day.</p></article><article class="tile"><h3>End the day with a review</h3><p>Check off tasks, see progress across the three buckets and review what actually got done.</p></article></div></section>
+<section class="section"><p class="kicker">AI day planning</p><h2>Too swamped to plan?</h2><p>Tell The Operator what's on your plate. Plan My Day drafts tasks across the 80/60/20 priorities. Review its suggestions, apply what fits and lock in your own plan. The AI suggests; you decide.</p><a class="cta" href="/app">Try Plan My Day →</a><figure style="margin:0"><img class="feature-image" src="/planner-preview.jpg" width="1440" height="1100" loading="lazy" alt="Actual Operator planner with sample daily focus, 80/60/20 progress cards and current time block." /><figcaption class="preview-caption">Actual planner screenshot with example entries, not a customer’s data.</figcaption></figure></section>
+<section class="section"><h2>A day that ends differently</h2><div class="twocol"><article class="tile"><h3>Before</h3><p>The inbox wins. You bounce between tools, rearrange your to-do list, and reach 5 p.m. without sending the proposal you meant to send.</p></article><article class="tile"><h3>After</h3><p>You block the morning for revenue, schedule admin later, check off what you finish and review the day. If a task slips, you know what to re-plan tomorrow.</p></article></div><p class="subcta">An example of the workflow, not a promise of results.</p></section>
+<!-- TESTIMONIALS -->
+<section class="section faq" id="faq"><h2>Questions before you start</h2><!-- FAQ ITEMS --></section>
+<section class="section bottom"><h2>Get to the work that pays.</h2><p>Start planning today, on your phone or computer.</p><a class="cta" href="/app?auth=signup">Join free – no credit card →</a></section>
+<!-- PAGE END -->
+</main>
+<footer class="footer"><div><strong>The Operator</strong><br />Built for independent operators · <a href="/about">About Tyler</a></div><nav class="footer-links" aria-label="Footer navigation"><a href="/features">Features</a><a href="/faq">FAQ</a><a href="/about">About</a><a href="/changelog">Changelog</a><a href="/vs/sunsama">Compare planners</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/start">Email updates</a></nav></footer>
+</body></html>

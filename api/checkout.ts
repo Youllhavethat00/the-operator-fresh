@@ -51,8 +51,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   const origin = appOrigin(req);
   const params = new URLSearchParams();
   params.set('mode', 'subscription');
-  params.set('success_url', `${origin}/?upgraded=1`);
-  params.set('cancel_url', `${origin}/?upgrade=canceled`);
+  params.set('success_url', `${origin}/app?upgraded=1`);
+  params.set('cancel_url', `${origin}/app?upgrade=canceled`);
   params.set('client_reference_id', user.id);
   params.set('metadata[user_id]', user.id);
   params.set('subscription_data[metadata][user_id]', user.id);

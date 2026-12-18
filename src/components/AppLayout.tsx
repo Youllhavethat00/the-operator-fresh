@@ -41,7 +41,8 @@ const AppLayout: React.FC = () => {
   const [showNotificationPrompt, setShowNotificationPrompt] = useState(false);
   const [notificationsEnabled, setNotificationsEnabled] = useState(false);
   const [showWelcome, setShowWelcome] = useState(false);
-  const [showAuthModal, setShowAuthModal] = useState(false);
+  const requestedAuth = new URLSearchParams(window.location.search).get("auth");
+  const [showAuthModal, setShowAuthModal] = useState(requestedAuth === "signup" || requestedAuth === "signin");
   const [showPricingModal, setShowPricingModal] = useState(false);
   const [showManageSubscription, setShowManageSubscription] = useState(false);
   const [showInstallPrompt, setShowInstallPrompt] = useState(false);
@@ -135,7 +136,7 @@ const AppLayout: React.FC = () => {
 
   useEffect(() => {
     const welcomeCompleted = localStorage.getItem(WELCOME_COMPLETED_KEY);
-    if (!welcomeCompleted) setShowWelcome(true);
+    if (!welcomeCompleted && !requestedAuth) setShowWelcome(true);
   }, []);
 
   useEffect(() => {
@@ -374,7 +375,7 @@ const AppLayout: React.FC = () => {
   return (
     <div className="min-h-screen bg-black text-white safe-area-inset">
       <WelcomeModal isOpen={showWelcome} onComplete={handleWelcomeComplete} />
-      <AuthModal isOpen={showAuthModal} onClose={() => setShowAuthModal(false)} onSignIn={signIn} onSignUp={signUp} />
+      <AuthModal isOpen={showAuthModal} onClose={() => setShowAuthModal(false)} onSignIn={signIn} onSignUp={signUp} initialMode={requestedAuth === "signup" ? "signup" : "signin"} />
       <PricingModal isOpen={showPricingModal} onClose={() => setShowPricingModal(false)} userEmail={user?.email} onSubscribed={handleSubscribed} />
       <ManageSubscriptionModal isOpen={showManageSubscription} onClose={() => setShowManageSubscription(false)} subscription={subscription} onCancel={openBillingPortal} onRefresh={refreshSubscription} />
 
@@ -438,7 +439,7 @@ const AppLayout: React.FC = () => {
       </div>
 
       <NotificationPrompt
-        isVisible={showNotificationPrompt && !showWelcome}
+        isVisible={showNotificationPrompt && !showWelcome && !showAuthModal}
         onEnable={handleEnableNotifications}
         onDismiss={isIOS ? handleDismissInstall : handleDismissNotifications}
         isIOS={isIOS}
@@ -446,7 +447,7 @@ const AppLayout: React.FC = () => {
       />
 
       <InstallPrompt
-        isVisible={showInstallPrompt && !isIOS && !showWelcome && !showNotificationPrompt}
+        isVisible={showInstallPrompt && !isIOS && !showWelcome && !showNotificationPrompt && !showAuthModal}
         onInstall={handleInstallApp}
         onDismiss={handleDismissInstall}
       />

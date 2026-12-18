@@ -107,7 +107,7 @@ const ResetPassword: React.FC = () => {
         setSuccess(true);
         // Redirect to home after 3 seconds
         setTimeout(() => {
-          navigate('/');
+          navigate('/app');
         }, 3000);
       }
     } catch (err: any) {
@@ -163,7 +163,7 @@ const ResetPassword: React.FC = () => {
                 {error || 'This password reset link is invalid or has expired.'}
               </p>
               <button
-                onClick={() => navigate('/')}
+                onClick={() => navigate('/app')}
                 className="px-6 py-3 bg-amber-500 hover:bg-amber-600 text-black font-bold rounded-lg transition-colors"
               >
                 Go to App

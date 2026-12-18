@@ -26,7 +26,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (!customer) return res.status(404).json({ error: 'No subscription found for this account.' });
 
   const origin = process.env.APP_URL ? process.env.APP_URL.replace(/\/$/, '') : `https://${req.headers.host}`;
-  const params = new URLSearchParams({ customer, return_url: origin });
+  const params = new URLSearchParams({ customer, return_url: `${origin}/app` });
 
   try {
     const s = await fetch('https://api.stripe.com/v1/billing_portal/sessions', {

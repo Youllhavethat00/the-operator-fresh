@@ -1,0 +1,11 @@
+# The Operator
+> Daily execution planner for solo operators, business owners and freelancers who own revenue-generating work. Prioritize revenue, growth and maintenance through 80/60/20 buckets, time blocking, optional daily focus prompts, and AI-suggested day plans.
+
+- [Home](https://iamtheoperator.com/): positioning and example day
+- [Features](https://iamtheoperator.com/features): priority system, time blocks and AI
+- [FAQ](https://iamtheoperator.com/faq): how planning, privacy and access work
+- [About](https://iamtheoperator.com/about): purpose and founder contact
+- [Changelog](https://iamtheoperator.com/changelog): dated product updates
+- [Comparison](https://iamtheoperator.com/vs/sunsama): choosing a planning approach
+- [Privacy](https://iamtheoperator.com/privacy): data practices
+- [Terms](https://iamtheoperator.com/terms): service terms

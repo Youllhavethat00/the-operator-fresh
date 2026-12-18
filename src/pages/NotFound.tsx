@@ -1,27 +1,12 @@
-import { useLocation } from "react-router-dom";
-import { useEffect } from "react";
-
-const NotFound = () => {
-  const location = useLocation();
-
-  useEffect(() => {
-    console.error(
-      "404 Error: User attempted to access non-existent route:",
-      location.pathname
-    );
-  }, [location.pathname]);
-
-  return (
-    <div className="min-h-screen flex items-center justify-center bg-background">
-      <div className="text-center p-8 rounded-lg border border-border bg-card shadow-md animate-slide-in">
-        <h1 className="text-5xl font-bold mb-6 text-primary">404</h1>
-        <p className="text-xl text-card-foreground mb-6">Page not found</p>
-        <a href="/" className="text-primary hover:text-primary/80 underline transition-colors">
-          Return to Home
-        </a>
-      </div>
+const NotFound = () => (
+  <main className="min-h-screen flex items-center justify-center bg-black text-white px-5">
+    <div className="max-w-lg text-center p-8 rounded-xl border border-zinc-800 bg-zinc-900">
+      <p className="text-amber-400 font-bold mb-3">Page not found</p>
+      <h1 className="text-4xl font-black mb-5">Nothing here. Your day still needs a plan.</h1>
+      <p className="text-zinc-300 mb-6">The Operator puts revenue-generating work first, before growth and maintenance take over.</p>
+      <a href="/app" className="inline-block rounded-lg bg-amber-500 px-6 py-3 text-black font-bold">Go plan it</a>
+      <p className="mt-5"><a href="/" className="text-amber-400 underline">Back to The Operator</a></p>
     </div>
-  );
-};
-
+  </main>
+);
 export default NotFound;

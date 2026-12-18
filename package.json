@@ -5,8 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
-    "build:dev": "vite build --mode development",
+    "build": "vite build && node scripts/build-marketing.mjs",
+    "build:dev": "vite build --mode development && node scripts/build-marketing.mjs",
     "lint": "eslint .",
     "preview": "vite preview"
   },

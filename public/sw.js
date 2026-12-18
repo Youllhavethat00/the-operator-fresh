@@ -1,10 +1,11 @@
 // Cache version — updated on every deploy to force cache bust
 // This ensures Safari on iPhone never gets stuck on old cached code
-const CACHE_VERSION = '20261217';
+const CACHE_VERSION = '20261218-marketing';
 const CACHE_NAME = `the-operator-${CACHE_VERSION}`;
 
 const STATIC_ASSETS = [
   '/',
+  '/app',
   '/index.html',
   '/icon.svg',
   '/icon-192.png',
@@ -74,7 +75,7 @@ self.addEventListener('fetch', (event) => {
           }
           return response;
         })
-        .catch(() => caches.match('/'))
+        .catch(() => caches.match(event.request).then((cached) => cached || caches.match(url.pathname.startsWith('/app') ? '/app' : '/')))
     );
     return;
   }
@@ -112,6 +113,6 @@ self.addEventListener('push', (event) => {
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
   if (event.action === 'open' || !event.action) {
-    event.waitUntil(clients.openWindow('/'));
+    event.waitUntil(clients.openWindow('/app'));
   }
 });
