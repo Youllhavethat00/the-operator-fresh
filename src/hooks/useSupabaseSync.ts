@@ -4,6 +4,7 @@ import { Task, TimeBlock, DailyPlan, Goal, OperatingCode } from '@/types/planner
 import { defaultOperatingCode } from '@/data/operatingCode';
 import { RealtimeChannel } from '@supabase/supabase-js';
 import { toDateKey } from '@/lib/dates';
+import { noteHeyCatchSignup, onHeyCatchSession } from '@/lib/heycatch';
 
 export interface SyncStatus {
   isOnline: boolean;
@@ -95,6 +96,7 @@ export const useSupabaseSync = (): UseSupabaseSyncReturn => {
       }
 
       setUser(session?.user ?? null);
+      onHeyCatchSession(session?.user ?? null);
 
       if (session?.user) {
         await loadAllData(session.user.id);
@@ -115,6 +117,7 @@ export const useSupabaseSync = (): UseSupabaseSyncReturn => {
     // Check initial session
     supabase.auth.getSession().then(({ data: { session } }) => {
       setUser(session?.user ?? null);
+      onHeyCatchSession(session?.user ?? null);
       if (session?.user) {
         loadAllData(session.user.id);
         setupRealtimeSubscriptions(session.user.id);
@@ -364,6 +367,10 @@ export const useSupabaseSync = (): UseSupabaseSyncReturn => {
     const { data, error } = await supabase.auth.signUp({ email, password });
 
     if (!error && data.user) {
+      // Supabase may return an obfuscated existing user with no identities.
+      if (data.session || (data.user.identities?.length ?? 0) > 0) {
+        noteHeyCatchSignup(data.user, !!data.session);
+      }
       // Create initial profile and operating code
       await supabase.from('user_profiles').insert({
         user_id: data.user.id,

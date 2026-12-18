@@ -14,6 +14,7 @@ export default function Privacy() {
           <li>How many times a day you use the AI features, so we can apply the daily limit.</li>
           <li>If you subscribe, your plan and billing status. Card details go straight to Stripe and never reach us.</li>
           <li>If you join our email list, your email address.</li>
+          <li>When analytics is enabled, page visits, referral sources, device/browser information, account IDs, and signup and subscription events. We do not intentionally send your planner text, passwords, or card details to analytics.</li>
         </ul>
         <p>If you use the app without an account, your planner stays on your device.</p>
       </section>
@@ -24,6 +25,7 @@ export default function Privacy() {
           <li><strong>Vercel</strong> hosts the app.</li>
           <li><strong>Anthropic</strong> runs the AI features. When you use Plan My Day or AI Review, the text you type, your planner entries for that period and your business description are sent to Anthropic to write the answer.</li>
           <li><strong>Stripe</strong> handles payments, if you subscribe.</li>
+          <li><strong>HeyCatch</strong> provides website and app analytics to help us understand traffic and signups.</li>
         </ul>
         <p>We don't sell your data or use it for advertising.</p>
       </section>
