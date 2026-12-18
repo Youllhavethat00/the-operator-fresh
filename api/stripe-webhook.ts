@@ -1,5 +1,11 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 import crypto from 'node:crypto';
+import { analytics } from '@heycatch/sdk/server';
+import { HEYCATCH_PROJECT_KEY } from '../src/lib/heycatchConfig';
+
+if (HEYCATCH_PROJECT_KEY.startsWith('hck_pk_')) {
+  try { analytics.init({ projectKey: HEYCATCH_PROJECT_KEY }); } catch { /* billing independent */ }
+}
 
 // Stripe tells us here when someone subscribes, renews, changes or cancels.
 // We record it in the Supabase "subscriptions" table, which the app and the
@@ -79,6 +85,50 @@ async function saveSubscription(sub: StripeSubscription, serviceKey: string): Pr
   if (!r.ok) throw new Error(`Supabase write failed: ${r.status} ${await r.text()}`);
 }
 
+
+// Invoice IDs are stable across Stripe webhook retries. Claim each invoice once
+// in Supabase before sending an analytics event, without changing billing.
+// An analytics outage must not interrupt Stripe's existing subscription sync.
+async function trackPaidInvoice(invoice: Record<string, unknown>, secret: string, serviceKey: string): Promise<void> {
+  if (!HEYCATCH_PROJECT_KEY.startsWith('hck_pk_')) return;
+  try {
+    const invoiceId = typeof invoice.id === 'string' ? invoice.id : '';
+    const amount = typeof invoice.amount_paid === 'number' ? invoice.amount_paid : 0;
+    const parent = invoice.parent as { subscription_details?: { subscription?: string } } | undefined;
+    const subscriptionId = typeof invoice.subscription === 'string'
+      ? invoice.subscription : parent?.subscription_details?.subscription;
+    if (!invoiceId || !subscriptionId || amount <= 0) return;
+    const subscription = await fetchSubscription(subscriptionId, secret);
+    const userId = subscription?.metadata?.user_id;
+    if (!userId || invoice.livemode !== true) return;
+
+    const claim = await fetch(`${SUPABASE_URL}/rest/v1/heycatch_payment_events?on_conflict=invoice_id`, {
+      method: 'POST',
+      headers: {
+        apikey: serviceKey, Authorization: `Bearer ${serviceKey}`,
+        'Content-Type': 'application/json',
+        Prefer: 'resolution=ignore-duplicates,return=representation',
+      },
+      body: JSON.stringify({ invoice_id: invoiceId }),
+      signal: AbortSignal.timeout(3000),
+    });
+    if (!claim.ok) {
+      console.warn('[HeyCatch] Payment analytics not recorded; deduplication storage unavailable:', claim.status);
+      return;
+    }
+    const rows = await claim.json() as unknown[];
+    if (!rows.length) return;
+    await analytics.trackEvent('payment_completed', {
+      amount_minor: amount,
+      currency: typeof invoice.currency === 'string' ? invoice.currency : 'usd',
+      plan: 'pro',
+      billing_reason: typeof invoice.billing_reason === 'string' ? invoice.billing_reason : 'unknown',
+    }, { userId });
+  } catch {
+    console.warn('[HeyCatch] Payment analytics failed; billing was not affected.');
+  }
+}
+
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (req.method !== 'POST') return res.status(405).end();
 
@@ -98,7 +148,9 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   const event = JSON.parse(raw) as { type: string; data: { object: Record<string, unknown> } };
 
   try {
-    if (event.type === 'checkout.session.completed') {
+    if (event.type === 'invoice.paid') {
+      await trackPaidInvoice(event.data.object, secret, serviceKey);
+    } else if (event.type === 'checkout.session.completed') {
       const session = event.data.object as { mode?: string; subscription?: string };
       if (session.mode === 'subscription' && session.subscription) {
         const sub = await fetchSubscription(session.subscription, secret);
