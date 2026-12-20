@@ -1,0 +1,11 @@
+# Cloudflare Pages config for The Operator (iamtheoperator.com).
+# Secrets (ANTHROPIC_API_KEY, HEYCATCH_API_KEY, Stripe keys) are set in the
+# Cloudflare dashboard, not here.
+name = "the-operator"
+pages_build_output_dir = "dist"
+compatibility_date = "2025-09-15"
+compatibility_flags = ["nodejs_compat"]
+
+[vars]
+PAYMENTS_ENABLED = "false"
+APP_URL = "https://iamtheoperator.com"
